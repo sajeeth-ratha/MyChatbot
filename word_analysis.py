@@ -48,7 +48,7 @@ def read_documents(directory):
     return documents
 
 
-def most_frequent_words_for_chirac(directory, number_of_words=10):
+def most_frequent_words_for_chirac(directory, number_of_words=None):
     # This function counts meaningful words in all Chirac speeches.
     total_counts = {}
 
@@ -71,7 +71,13 @@ def most_frequent_words_for_chirac(directory, number_of_words=10):
         reverse=True
     )
 
-    return sorted_words[:number_of_words]
+    if number_of_words is not None:
+        return sorted_words[:number_of_words]
+    if not sorted_words:
+        return []
+
+    highest_count = sorted_words[0][1]
+    return [(word, count) for word, count in sorted_words if count == highest_count]
 
 
 def nation_usage_by_president(directory):

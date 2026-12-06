@@ -12,7 +12,7 @@ from chatbot import generate_answer
 
 
 def analysis_menu(speeches_directory, cleaned_directory,
-                  vocabulary, matrix, idf_scores):
+                  vocabulary, word_matrix, idf_scores):
     # This function displays the Part I analysis menu.
 
     choice = ""
@@ -37,7 +37,7 @@ def analysis_menu(speeches_directory, cleaned_directory,
             print("Least important words: {}".format(words))
 
         elif choice == "3":
-            score, words = highest_tfidf_words(vocabulary, matrix)
+            score, words = highest_tfidf_words(vocabulary, word_matrix, words_as_rows=True)
             print("Highest TF-IDF: {}".format(score))
             print("Word(s): {}".format(words))
 
@@ -53,18 +53,26 @@ def analysis_menu(speeches_directory, cleaned_directory,
             print("Occurrences of 'nation':")
 
             for president, count in results.items():
-                print("{}: {}".format(president, count))
+                if count:
+                    print("{}: {}".format(president, count))
 
-            top = max(results.values())
-            names = [p for p in results if results[p] == top]
-            print("Most often: {} ({} times)".format(", ".join(names), top))
+            top = max(results.values(), default=0)
+            if top:
+                names = [p for p in results if results[p] == top]
+                print("Most often: {} ({} times)".format(", ".join(names), top))
+            else:
+                print("No president used the word 'nation'.")
 
         elif choice == "6":
             results = climate_ecology_by_president(cleaned_directory)
             print("Climate/ecology mentions:")
 
+            mentions = []
             for president, topics in results.items():
-                print("{}: {}".format(president, topics))
+                labels = [topic for topic, mentioned in topics.items() if mentioned]
+                if labels:
+                    mentions.append("{}: {}".format(president, " and ".join(labels)))
+            print("\n".join(mentions) or "No president mentioned climate or ecology.")
 
         elif choice == "0":
             print("Returning to main menu...")

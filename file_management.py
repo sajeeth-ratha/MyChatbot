@@ -64,7 +64,8 @@ def display_presidents(directory):
     print("\nPresidents in the corpus:")
 
     for president in presidents:
-        print("{} {}".format(get_first_name(president), president))
+        surname = "Giscard d’Estaing" if president == "Giscard dEstaing" else president
+        print("{} {}".format(get_first_name(president), surname))
 
     return presidents
 

@@ -1,9 +1,8 @@
-
 # This is the main file. It prepares the corpus and starts the menus.
 
 import os
 from text_processing import clean_speech_files
-from tfidf import build_tfidf_matrix
+from tfidf import build_tfidf_matrix, transpose_matrix
 from menu import analysis_menu, chatbot_menu
 
 
@@ -22,18 +21,19 @@ def main():
 
     print("Preparing the presidential speeches...")
 
-    filenames = clean_speech_files(
+    cleaned_files = clean_speech_files(
         SPEECHES_DIRECTORY,
         CLEANED_DIRECTORY
     )
 
-    if len(filenames) == 0:
+    if not cleaned_files:
         print("No speech files were found.")
         return
 
-    filenames, vocabulary, matrix, idf_scores = build_tfidf_matrix(
-        CLEANED_DIRECTORY
+    filenames, vocabulary, word_matrix, idf_scores = build_tfidf_matrix(
+        CLEANED_DIRECTORY, words_as_rows=True
     )
+    document_matrix = transpose_matrix(word_matrix)
 
     print("{} speech files loaded.".format(len(filenames)))
     print("{} unique words found.".format(len(vocabulary)))
@@ -53,7 +53,7 @@ def main():
                 SPEECHES_DIRECTORY,
                 CLEANED_DIRECTORY,
                 vocabulary,
-                matrix,
+                word_matrix,
                 idf_scores
             )
 
@@ -62,7 +62,7 @@ def main():
                 SPEECHES_DIRECTORY,
                 filenames,
                 vocabulary,
-                matrix,
+                document_matrix,
                 idf_scores
             )
 

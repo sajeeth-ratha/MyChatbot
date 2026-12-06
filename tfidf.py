@@ -53,8 +53,8 @@ def transpose_matrix(matrix):
     return transposed
 
 
-def build_tfidf_matrix(directory):
-    # Builds a matrix with one row per document and one column per word (N x M).
+def build_tfidf_matrix(directory, *, words_as_rows=False):
+    # Part I uses words as rows. Part II uses documents as rows.
     filenames = list_of_files(directory)
     idf_scores = calculate_idf(directory)
 
@@ -77,6 +77,9 @@ def build_tfidf_matrix(directory):
 
         matrix.append(row)
 
+    if words_as_rows:
+        matrix = transpose_matrix(matrix)
+
     return filenames, vocabulary, matrix, idf_scores
 
 
@@ -91,21 +94,16 @@ def least_important_words(vocabulary, idf_scores):
     return result
 
 
-def highest_tfidf_words(vocabulary, matrix):
-    # Finds the word(s) with the highest TF-IDF value across the entire matrix.
-    highest_score = 0
-    highest_words = []
+def highest_tfidf_words(vocabulary, matrix, *, words_as_rows=False):
+    # Find the maximum score for each word, then keep every tied word.
+    word_rows = matrix if words_as_rows else transpose_matrix(matrix)
+    word_scores = [max(row) for row in word_rows]
+    if not word_scores:
+        return 0, []
 
-    for row in matrix:
-        for index in range(len(row)):
-            score = row[index]
-
-            if score > highest_score:
-                highest_score = score
-                highest_words = [vocabulary[index]]
-
-            elif score == highest_score and score > 0:
-                if vocabulary[index] not in highest_words:
-                    highest_words.append(vocabulary[index])
-
+    highest_score = max(word_scores)
+    highest_words = [
+        word for word, score in zip(vocabulary, word_scores)
+        if score == highest_score
+    ]
     return highest_score, highest_words
